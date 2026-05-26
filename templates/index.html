@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Motor Claim Assessment System</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 40px; background-color: #f3f4f6; color: #333; }
+        .container { max-width: 1050px; margin: auto; display: flex; gap: 20px; }
+        .card { flex: 1; background: #ffffff; padding: 25px; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .preview-card { width: 360px; background: #e8f5e9; padding: 25px; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border-left: 5px solid #2e7d32; height: fit-content; }
+        h2 { color: #1f4e78; margin-top: 0; border-bottom: 2px solid #1f4e78; padding-bottom: 8px; font-size: 20px; }
+        h3 { color: #2e7d32; margin-top: 0; border-bottom: 2px solid #2e7d32; padding-bottom: 8px; font-size: 18px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .row-item { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; }
+        input[type="text"], input[type="password"], input[type="file"] { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; background: #fff; }
+        .btn-calc { background-color: #1f4e78; color: white; border: none; padding: 10px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; margin-bottom: 10px; }
+        .btn-calc:hover { background-color: #143350; }
+        .btn-dl { background-color: #2e7d32; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 14px; }
+        .btn-dl:hover { background-color: #1b5e20; }
+        .rate-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #c8e6c9; font-size: 14px; }
+        .rate-row:last-child { border-bottom: none; }
+        .highlight-text { font-weight: bold; color: #155724; }
+        .info-msg { font-style: italic; color: #666; text-align: center; margin-top: 30px; }
+        .alert-box { background-color: #fde8e8; border: 1px solid #f8b4b4; color: #9b1c1c; padding: 12px; border-radius: 4px; font-size: 14px; margin-bottom: 20px; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h2>Motor Assessment (Flask Engine)</h2>
+        
+        {% if error_msg %}
+            <div class="alert-box">⚠️ {{ error_msg }}</div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            
+            <div class="row-item">
+                <label>Case/Vehicle Information:</label>
+                <input type="text" name="case_name" value="{{ case_name }}" placeholder="e.g., Toyota Hilux Ba 2 Pa 1234">
+            </div>
+            
+            <div class="grid-2">
+                <div class="row-item">
+                    <label>File Number:</label>
+                    <input type="text" name="case_no" value="{{ case_no }}" placeholder="e.g., CLM-8849">
+                </div>
+                <div class="row-item">
+                    <label>Surveyor Name:</label>
+                    <input type="text" name="surveyor" value="{{ surveyor }}" placeholder="e.g., Er. Sandeep Sharma">
+                </div>
+            </div>
+            
+            <hr style="border: 0; border-top: 1px solid #ddd; margin: 15px 0;">
+
+            <div class="grid-2">
+                <div class="row-item">
+                    <label>Date of Insurance (DOI B.S.) [YYYY.MM.DD]:</label>
+                    <input type="text" name="doi" value="{{ doi }}" placeholder="e.g., 2078.04.24" required>
+                </div>
+                <div class="row-item">
+                    <label>Date of Accident (DOA B.S.) [YYYY.MM.DD]:</label>
+                    <input type="text" name="doa" value="{{ doa }}" placeholder="e.g., 2082.04.17" required>
+                </div>
+            </div>
+            
+            <button type="submit" name="action" value="calculate" class="btn-calc">Calculate Rates</button>
+            
+            <hr style="border: 0; border-top: 1px solid #ddd; margin: 20px 0;">
+            
+            <div class="row-item">
+                <label>Upload Parts Excel File (.xlsx):</label>
+                <input type="file" name="file" accept=".xlsx, .xls">
+            </div>
+
+            <div class="row-item">
+                <label style="color: #9b1c1c;">Report Generation Passcode *</label>
+                <input type="password" name="password" placeholder="Enter password to clear report download">
+            </div>
+
+            <button type="submit" name="action" value="download" class="btn-dl">Compile & Download Excel</button>
+        </form>
+    </div>
+
+    <div class="preview-card">
+        <h3>Live Rates Preview</h3>
+        {% if not age_bracket %}
+            <div class="info-msg">Enter Nepali DOI & DOA and click "Calculate Rates" to view values here.</div>
+        {% else %}
+            <div>
+                <div class="rate-row"><strong>Calculated Vehicle Age:</strong> <span class="highlight-text">{{ age_bracket }}</span></div>
+                <div class="rate-row"><span> Metallic Items (M):</span> <span class="highlight-text">{{ rate_m }}%</span></div>
+                <div class="rate-row"><span> Plastic Items (P):</span> <span class="highlight-text">{{ rate_p }}%</span></div>
+                <div class="rate-row"><span> Glass Items (G):</span> <span class="highlight-text">{{ rate_g }}%</span></div>
+                <div class="rate-row"><span> Rubber Items (R):</span> <span class="highlight-text">{{ rate_r }}%</span></div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>
